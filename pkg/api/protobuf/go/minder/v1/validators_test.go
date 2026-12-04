@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"buf.build/go/protovalidate"
+	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/structpb"
 )
 
@@ -737,6 +738,22 @@ func TestRestType_Validate(t *testing.T) {
 			name: "invalid templated endpoint",
 			rest: &RestType{
 				Endpoint: "https://example.com/api{{else}}object{{end}}",
+			},
+			wantErr: true,
+		},
+		{
+			name: "templated body",
+			rest: &RestType{
+				Endpoint: "https://example.com/api",
+				Body:     proto.String(`{"settings": {{ toJson .Profile.settings }}}`),
+			},
+			wantErr: false,
+		},
+		{
+			name: "invalid templated body",
+			rest: &RestType{
+				Endpoint: "https://example.com/api",
+				Body:     proto.String(`{"enabled": {{ .Profile.enabled }`),
 			},
 			wantErr: true,
 		},

@@ -493,6 +493,14 @@ func (rest *RestType) Validate() error {
 		}
 	}
 
+	// Check text/template parsing on body
+	if rest.Body != nil {
+		_, err := util.NewSafeTextTemplate(rest.Body, "body")
+		if err != nil {
+			return fmt.Errorf("%w: rest body is not parsable: %w", ErrInvalidRuleTypeDefinition, err)
+		}
+	}
+
 	return nil
 }
 
