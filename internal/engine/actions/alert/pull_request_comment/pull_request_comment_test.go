@@ -165,6 +165,27 @@ func TestPullRequestCommentAlert(t *testing.T) {
 			expectMeta: true,
 		},
 		{
+			name:       "create a new PR review when the existing one was dismissed",
+			actionType: TestActionTypeValid,
+			reviewMsg:  "Please fix this again",
+			cmd:        engif.ActionCmdOn,
+			mockSetup: func(mockPublisher *mock_provifv1.MockReviewPublisher) {
+				mockPublisher.EXPECT().
+					ListReviews(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).
+					Return([]*github.PullRequestReview{
+						{
+							ID:    github.Int64(reviewID),
+							Body:  github.String("<!-- minder-rule: test-rule -->"),
+							State: github.String("DISMISSED"),
+						},
+					}, nil)
+				mockPublisher.EXPECT().
+					CreateReview(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).
+					Return(&github.PullRequestReview{ID: github.Int64(reviewID + 1)}, nil)
+			},
+			expectMeta: true,
+		},
+		{
 			name:       "create a PR comment with REQUEST_CHANGES",
 			actionType: TestActionTypeValid,
 			reviewMsg:  "Please fix this",
